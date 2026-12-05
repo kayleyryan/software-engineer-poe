@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>SiteCheck - Network Site Fault Logging</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; color: #222; max-width: 1100px; }
+    h1 { color: #b00020; } table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; }
+    th { background: #f2f2f2; } code { background: #f5f5f5; padding: 1px 4px; }
+    .note { color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>SiteCheck</h1>
+  <p>Network site fault logging &amp; maintenance scheduling – REST API.
+     <span class="note">All sites, technicians and tickets are simulated test data.</span></p>
+
+  <h2>Fault tickets ({{ tickets|length }})</h2>
+  <table>
+    <tr><th>Ref</th><th>Site</th><th>Region</th><th>Priority</th><th>Category</th><th>Status</th><th>Technician</th><th>SLA due</th></tr>
+    {% for t in tickets %}
+    <tr><td>{{ t.ticket_ref }}</td><td>{{ t.site_code }}</td><td>{{ t.region }}</td><td>{{ t.priority }}</td>
+        <td>{{ t.category }}</td><td>{{ t.status }}</td><td>{{ t.technician or '-' }}</td><td>{{ t.sla_due_at }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>SLA compliance per region</h2>
+  <table>
+    <tr><th>Region</th><th>Met</th><th>Breached</th><th>Open within SLA</th><th>Compliance %</th></tr>
+    {% for r in sla %}
+    <tr><td>{{ r.region }}</td><td>{{ r.met }}</td><td>{{ r.breached }}</td><td>{{ r.open_within_sla }}</td>
+        <td>{{ r.compliance_pct if r.compliance_pct is not none else '-' }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>API endpoints</h2>
+  <ul>
+    <li><a href="/api/tickets">GET /api/tickets</a> (filters: <a href="/api/tickets?region=GAU">?region=GAU</a>, <a href="/api/tickets?priority=P2">?priority=P2</a>)</li>
+    <li><a href="/api/tickets/1">GET /api/tickets/1</a> – ticket detail with history</li>
+    <li><a href="/api/reports/sla">GET /api/reports/sla</a> – SLA compliance report</li>
+    <li><a href="/api/reports/workload">GET /api/reports/workload</a> – technician workload</li>
+    <li><code>POST /api/tickets</code>, <code>POST /api/tickets/&lt;id&gt;/assign</code>, <code>POST /api/tickets/&lt;id&gt;/status</code>, <code>POST /api/visits</code></li>
+  </ul>
+</body>
+</html>
