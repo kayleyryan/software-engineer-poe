@@ -26,4 +26,12 @@ def create_app(test_config: dict | None = None) -> Flask:
     from . import db, api
     db.init_app(app)
     app.register_blueprint(api.bp)
+
+    @app.get("/")
+    def home():
+        """Landing page listing the API endpoints (used for the live demo link)."""
+        from .repository import list_tickets, sla_report
+        from flask import render_template
+        return render_template("home.html", tickets=list_tickets(), sla=sla_report())
+
     return app
