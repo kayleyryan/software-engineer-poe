@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DeviceHub - Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; color: #222; }
+    h1 { color: #b00020; } table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { border: 1px solid #ccc; padding: .4rem .6rem; text-align: left; }
+    th { background: #f2f2f2; } .ON_LOAN { color: #b36b00; } .REPAIR { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>DeviceHub</h1>
+  <form method="get">
+    <label for="status">Filter by status</label>
+    <select id="status" name="status" onchange="this.form.submit()">
+      <option value="">All</option>
+      {% for s in ['AVAILABLE','ON_LOAN','REPAIR','RETIRED'] %}
+        <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </form>
+  <h2>Assets ({{ assets|length }})</h2>
+  <table>
+    <tr><th>Tag</th><th>Device</th><th>Category</th><th>Status</th></tr>
+    {% for a in assets %}
+    <tr><td>{{ a.asset_tag }}</td><td>{{ a.make }} {{ a.model }}</td>
+        <td>{{ a.category }}</td><td class="{{ a.status }}">{{ a.status }}</td></tr>
+    {% endfor %}
+  </table>
+  <h2>Overdue loans ({{ overdue|length }})</h2>
+  <table>
+    <tr><th>Tag</th><th>Device</th><th>Employee</th><th>Due</th><th>Days overdue</th></tr>
+    {% for o in overdue %}
+    <tr><td>{{ o.asset_tag }}</td><td>{{ o.device }}</td><td>{{ o.employee }}</td>
+        <td>{{ o.due_date }}</td><td>{{ o.days_overdue }}</td></tr>
+    {% endfor %}
+  </table>
+  <h2>Open loans per department</h2>
+  <table>
+    <tr><th>Department</th><th>Open loans</th><th>Value on loan (R)</th></tr>
+    {% for d in departments %}
+    <tr><td>{{ d.department }}</td><td>{{ d.open_loans }}</td>
+        <td>{{ '%.2f'|format(d.value_on_loan) }}</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
